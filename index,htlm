@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Malla Curricular – Economía</title>
+<style>
+body {
+  font-family: "Segoe UI", sans-serif;
+  background: #f4f6fb;
+  margin: 0;
+  padding: 20px;
+}
+
+h1 {
+  text-align: center;
+  color: #34495e;
+}
+
+.malla {
+  display: flex;
+  gap: 20px;
+  overflow-x: auto;
+}
+
+.ciclo {
+  background: #ffffff;
+  border-radius: 12px;
+  padding: 12px;
+  min-width: 230px;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+}
+
+.ciclo h2 {
+  text-align: center;
+  font-size: 16px;
+  color: #2c3e50;
+  border-bottom: 1px solid #ddd;
+  padding-bottom: 6px;
+}
+
+.curso {
+  margin: 8px 0;
+  padding: 8px;
+  border-radius: 8px;
+  background: #e8eef6;
+  cursor: pointer;
+  position: relative;
+  transition: 0.2s;
+}
+
+.curso:hover {
+  background: #dbe7f7;
+}
+
+.curso.aprobado {
+  background: #c8e6c9;
+  text-decoration: line-through;
+  color: #2e7d32;
+}
+
+.curso.bloqueado {
+  background: #f2dede;
+  color: #888;
+  cursor: not-allowed;
+}
+
+.curso.bloqueado:hover::after {
+  content: attr(data-tooltip);
+  position: absolute;
+  left: 0;
+  top: 100%;
+  background: #333;
+  color: #fff;
+  padding: 6px;
+  font-size: 12px;
+  border-radius: 6px;
+  margin-top: 4px;
+  white-space: nowrap;
+  z-index: 10;
+}
+</style>
+</head>
+<body>
+
+<h1>Malla Curricular – Economía</h1>
+
+<div class="malla" id="malla"></div>
+
+<script>
+const cursos = {
+  "Nivelación": [
+    {id:"NM", nombre:"Nivelación de Matemática"},
+    {id:"NR", nombre:"Nivelación de Redacción"}
+  ],
+  "Ciclo 1": [
+    {id:"MN1", nombre:"Matemática para los Negocios I", req:["NM"]},
+    {id:"IE", nombre:"Introducción a la Economía"},
+    {id:"ING1", nombre:"Inglés I"},
+    {id:"CRT1", nombre:"Comprensión y Redacción de Textos I", req:["NR"]}
+  ],
+  "Ciclo 2": [
+    {id:"MN2", nombre:"Matemática para los Negocios II", req:["MN1"]},
+    {id:"ING2", nombre:"Inglés II", req:["ING1"]},
+    {id:"CRT2", nombre:"Comprensión y Redacción de Textos II", req:["CRT1"]}
+  ],
+  "Ciclo 3": [
+    {id:"EST", nombre:"Estadística Aplicada", req:["MN2"]},
+    {id:"ME1", nombre:"Matemática para Economistas I", req:["MN2"]},
+    {id:"ING3", nombre:"Inglés III", req:["ING2"]},
+    {id:"IMA", nombre:"Individuo y Medio Ambiente", req:["NR"]}
+  ],
+  "Ciclo 4": [
+    {id:"MIC1", nombre:"Microeconomía I", req:["IE"]},
+    {id:"CF", nombre:"Contabilidad Financiera", req:["FC"]},
+    {id:"MF", nombre:"Matemática Financiera", req:["ME1"]},
+    {id:"ME2", nombre:"Matemática para Economistas II", req:["ME1"]},
+    {id:"ING4", nombre:"Inglés IV", req:["ING3"]},
+    {id:"CRE", nombre:"Ciudadanía y Reflexión Ética", req:["CRT2","IMA"]}
+  ],
+  "Ciclo 5": [
+    {id:"MIC2", nombre:"Microeconomía II", req:["MIC1"]},
+    {id:"MAC1", nombre:"Macroeconomía I", req:["IE"]},
+    {id:"CGC", nombre:"Contabilidad Gerencial y Costos", req:["CF"]},
+    {id:"INF", nombre:"Informática Aplicada", req:["CRE"]},
+    {id:"IA", nombre:"Investigación Académica", req:["CRT2","IMA"]}
+  ],
+  "Ciclo 6": [
+    {id:"MAC2", nombre:"Macroeconomía II", req:["MAC1"]},
+    {id:"OI", nombre:"Organización Industrial", req:["MIC2"]},
+    {id:"FC1", nombre:"Finanzas Corporativas I", req:["CGC","MF"]},
+    {id:"CIAN", nombre:"Curso Integrador Adm. y Negocios", req:["MF","MIC1","MAC1"]},
+    {id:"DE", nombre:"Derecho y Economía", req:["MIC2"]},
+    {id:"INFEST", nombre:"Inferencia Estadística", req:["EST"]}
+  ],
+  "Ciclo 7": [
+    {id:"TR", nombre:"Teoría de la Regulación", req:["OI"]},
+    {id:"FC2", nombre:"Finanzas Corporativas II", req:["FC1"]},
+    {id:"TM", nombre:"Teoría Monetaria", req:["MAC2"]},
+    {id:"EI", nombre:"Economía Internacional", req:["MAC2"]},
+    {id:"ECOM", nombre:"Economía del Comportamiento", req:["MIC2"]},
+    {id:"ECO1", nombre:"Econometría I", req:["INFEST"]}
+  ],
+  "Ciclo 8": [
+    {id:"ED", nombre:"Economía del Desarrollo", req:["MAC2"]},
+    {id:"INV", nombre:"Instrumentos de Inversión", req:["FC2"]},
+    {id:"EMP", nombre:"Formación para la Empleabilidad", req:["IA"]},
+    {id:"ECO2", nombre:"Econometría II", req:["ECO1"]},
+    {id:"AD1", nombre:"Análisis de Datos I", req:["INFEST"]},
+    {id:"CREA", nombre:"Creatividad Empresarial"}
+  ],
+  "Ciclo 9": [
+    {id:"EP", nombre:"Economía Pública", req:["MAC2","MIC2"]},
+    {id:"CIE", nombre:"Curso Integrador Economía", req:["CIAN","ECO2","AD1"]},
+    {id:"FEPI", nombre:"Formulación y Eval. Proyectos", req:["INV"]},
+    {id:"FIE", nombre:"Formación Investigación Económica", req:["CIAN","IA","AD1"]},
+    {id:"AD2", nombre:"Análisis de Datos II", req:["AD1"]},
+    {id:"FI", nombre:"Finanzas Internacionales", req:["INV"]}
+  ],
+  "Ciclo 10": [
+    {id:"HG", nombre:"Habilidades Gerenciales", req:["CIE"]},
+    {id:"DESTR", nombre:"Dirección Estratégica", req:["CIE"]},
+    {id:"DF", nombre:"Dirección Financiera", req:["FEPI"]},
+    {id:"ET", nombre:"Ética Profesional", req:["EMP"]},
+    {id:"TIE", nombre:"Taller de Investigación", req:["FIE"]},
+    {id:"EBE", nombre:"Elementary Business English", req:["ING4"]}
+  ]
+};
+
+const estado = JSON.parse(localStorage.getItem("estadoCursos")) || {};
+
+function render() {
+  const cont = document.getElementById("malla");
+  cont.innerHTML = "";
+
+  for (const ciclo in cursos) {
+    const col = document.createElement("div");
+    col.className = "ciclo";
+    col.innerHTML = `<h2>${ciclo}</h2>`;
+
+    cursos[ciclo].forEach(c => {
+      const div = document.createElement("div");
+      div.className = "curso";
+      div.textContent = c.nombre;
+
+      const faltan = (c.req || []).filter(r => !estado[r]);
+
+      if (faltan.length) {
+        div.classList.add("bloqueado");
+        div.dataset.tooltip = "Falta aprobar: " + faltan.join(", ");
+      } else {
+        if (estado[c.id]) div.classList.add("aprobado");
+        div.onclick = () => {
+          estado[c.id] = !estado[c.id];
+          localStorage.setItem("estadoCursos", JSON.stringify(estado));
+          render();
+        };
+      }
+
+      col.appendChild(div);
+    });
+
+    cont.appendChild(col);
+  }
+}
+
+render();
+</script>
+
+</body>
+</html>
